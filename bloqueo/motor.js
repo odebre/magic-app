@@ -14,6 +14,9 @@ export const CFG_INICIAL = {
   minDigitos: 4,         // solo con largo libre
 
   idioma: 'en',
+  portada: true,         // pantalla con reloj antes del PIN
+  reloj: true,           // dibujar hora y fecha en ella
+  altura: 9,             // espacio bajo el teclado, en % de la pantalla
   barra: true,
   hora24: false,
   altoBarra: 4,          // % del alto de la captura que ocupa su barra de estado

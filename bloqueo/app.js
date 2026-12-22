@@ -30,8 +30,8 @@ const guardarImg = async (clave, blob) => {
 // ---------- Textos del bloqueo ----------
 
 const TEXTOS = {
-  en: { pedir: 'Enter PIN', mal: 'Incorrect PIN', emergencia: 'EMERGENCY CALL', huellaMal: 'No match', rostro: 'Face recognised' },
-  es: { pedir: 'Introduzca el PIN', mal: 'PIN incorrecto', emergencia: 'LLAMADA DE EMERGENCIA', huellaMal: 'No hay coincidencia', rostro: 'Rostro reconocido' },
+  en: { pedir: 'Enter PIN', mal: 'Incorrect PIN', emergencia: 'EMERGENCY CALL', huellaMal: 'No match', pista: 'Swipe up to open', rostro: 'Face recognised' },
+  es: { pedir: 'Introduzca el PIN', mal: 'PIN incorrecto', emergencia: 'LLAMADA DE EMERGENCIA', huellaMal: 'No hay coincidencia', pista: 'Desliza hacia arriba para abrir', rostro: 'Rostro reconocido' },
 };
 const tx = () => TEXTOS[cfg.idioma];
 
@@ -123,7 +123,7 @@ function mostrarBloqueo() {
   escrito = '';
   pintarCaja();
   notaVista.hidden = true;
-  bloqueo.className = '';
+  bloqueo.className = cfg.portada ? 'enPortada' : '';
   bloqueo.style.transform = '';
   inicio.hidden = true;
   inicio.style.transform = '';
@@ -131,6 +131,15 @@ function mostrarBloqueo() {
   arrastreInicio = null;
   $('asomo').hidden = true;
   latido();
+}
+
+const enPortada = () => bloqueo.classList.contains('enPortada');
+function irAlPin() { bloqueo.classList.remove('enPortada'); }
+function volverAPortada() {
+  if (!cfg.portada || motor.estado.abierto) return;
+  escrito = '';
+  pintarCaja();
+  bloqueo.classList.add('enPortada');
 }
 
 // ---------- Gestos en el bloqueo ----------
@@ -160,12 +169,23 @@ bloqueo.addEventListener('pointermove', e => {
   const dedo = dedos.get(e.pointerId);
   if (!dedo || dedo.hecho) return;
   const dy = e.clientY - dedo.y;
-  if (!dedo.movido && Math.hypot(e.clientX - dedo.x, dy) > 14) {
+  const dx = e.clientX - dedo.x;
+  if (!dedo.movido && Math.hypot(dx, dy) > 14) {
     dedo.movido = true;
+    dedo.lateral = Math.abs(dx) > Math.abs(dy);
     clearTimeout(dedo.reloj);
     dedo.el?.classList.remove('toca');
   }
-  if (!dedo.movido || !cfg.asomar) return;
+  if (!dedo.movido) return;
+  dedo.dx = dx;
+  dedo.dy = dy;
+  if (enPortada()) {
+    const sube = Math.min(0, dy);
+    $('portada').classList.add('sigue');
+    $('portada').style.cssText = `transform:translateY(${sube / 3}px);opacity:${Math.max(0, 1 + sube / 320)}`;
+    return;
+  }
+  if (!cfg.asomar || (dedo.lateral && arrastre === null)) return;
   if (arrastre === null && dedos.size >= (cfg.dosDedos ? 2 : 1)) {
     arrastre = e.pointerId;
     // Con dos dedos, el otro tampoco debe terminar escribiendo una tecla.
@@ -187,6 +207,14 @@ function soltar(e) {
   dedos.delete(e.pointerId);
   clearTimeout(dedo.reloj);
   dedo.el?.classList.remove('toca');
+  $('portada').classList.remove('sigue');
+  $('portada').style.cssText = '';
+  if (arrastre === null && dedo.dx !== undefined && e.type === 'pointerup') {
+    if (enPortada()) { if (dedo.dy < -50) irAlPin(); return; }
+    // Un dedo hacia abajo solo vuelve cuando no se usa para ver los codigos.
+    const baja = !dedo.lateral && dedo.dy > 60 && (cfg.dosDedos || !cfg.asomar);
+    if (baja || (dedo.lateral && Math.abs(dedo.dx) > 50)) { volverAPortada(); return; }
+  }
   if (arrastre === e.pointerId) {
     arrastre = null;
     bloqueo.classList.add('vuelve');
@@ -339,6 +367,10 @@ async function cargarImg(clave) {
 
 // Tapa la barra de estado de la captura estirando la franja que tiene justo debajo;
 // encima va la barra en vivo, para que la hora nunca este atrasada.
+function taparBarra(c) {
+  const alto = Math.round(c.height * cfg.altoBarra / 100);
+  c.getContext('2d').drawImage(c, 0, alto, c.width, 2, 0, 0, c.width, alto);
+}
 function pintarCaptura() {
   const img = imgs.inicio;
   $('aviso').hidden = !!img;
@@ -349,8 +381,7 @@ function pintarCaptura() {
     const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0);
     if (!cfg.barra) continue;
-    const alto = Math.round(img.height * cfg.altoBarra / 100);
-    g.drawImage(img, 0, alto, img.width, 2, 0, 0, img.width, alto);
+    taparBarra(c);
     const px = g.getImageData(0, 0, img.width, 1).data;
     let luz = 0;
     for (let i = 0; i < px.length; i += 4) luz += 0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2];
@@ -360,6 +391,15 @@ function pintarCaptura() {
 
 function pintarFondo() {
   const img = imgs.fondo;
+  $('nitido').hidden = !img;
+  if (img && $('nitido').imagen !== img) {
+    const n = $('nitido'), e = Math.min(1, 1440 / img.width);
+    n.imagen = img;
+    n.width = img.width * e; n.height = img.height * e;
+    n.getContext('2d').drawImage(img, 0, 0, n.width, n.height);
+    // Sin reloj dibujado, el fondo es una captura y trae su barra vieja.
+    if (cfg.barra && !cfg.reloj) taparBarra(n);
+  }
   $('fondo').classList.toggle('propio', !!img);
   $('velo').style.opacity = cfg.oscurecer / 100;
   const cont = $('fondoImg');
@@ -405,6 +445,8 @@ function pintarBarras() {
   const wifi = '<svg viewBox="0 0 24 24"><path d="M12 20 1 7.5a16 16 0 0 1 22 0z"/></svg>';
   const senal = '<svg viewBox="0 0 24 24"><path d="M2 21 21 2v19z"/></svg>';
   const pila = nivel === null ? '' : `${nivel}%<svg viewBox="0 0 14 24"><path fill-rule="evenodd" d="M5 1h4v2h2a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2zM3 5v${(16 * (100 - nivel) / 100).toFixed(1)}h8V5z"/></svg>`;
+  $('reloj').textContent = hora;
+  $('fecha').textContent = ahora.toLocaleDateString(cfg.idioma === 'es' ? 'es' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   const html = cfg.barra ? `<b>${hora}</b><span>${datos ? '' : wifi}${senal}${pila}</span>` : '';
   if (html === barraPrevia) return;
   barraPrevia = html;
@@ -492,11 +534,15 @@ function cambiar(clave, valor) {
   guardar();
   pintarAjustes();
   aplicar();
-  if (clave === 'barra' || clave === 'altoBarra') pintarCaptura();
+  if (['barra', 'altoBarra', 'reloj'].includes(clave)) { pintarCaptura(); $('nitido').imagen = null; pintarFondo(); }
   if (clave === 'desenfoque' || clave === 'oscurecer') pintarFondo();
 }
 
 function aplicar() {
+  bloqueo.style.setProperty('--altura', cfg.altura);
+  $('pista').textContent = tx().pista;
+  $('reloj').hidden = $('fecha').hidden = !cfg.reloj;
+  barraPrevia = null;
   tel.classList.toggle('ayudas', cfg.ayudas);
   $('emergencia').textContent = tx().emergencia;
   $('huella').hidden = cfg.metodo !== 'huella' || cfg.modo === 'codigo';
@@ -580,19 +626,20 @@ $('marcarListo').addEventListener('click', () => { marcar.hidden = true; });
 document.addEventListener('contextmenu', e => { if (ajustes.hidden) e.preventDefault(); });
 
 // El boton atras no debe cerrar la app. Chrome solo respeta entradas creadas tras un toque.
-let trampa = false;
+// Se guardan varias de reserva: asi varios "atras" seguidos tampoco sacan de la app.
+const RESERVA = 8;
 document.addEventListener('pointerup', () => {
-  if (!trampa) { history.pushState(1, ''); trampa = true; }
+  for (let n = (history.state ?? 0) + 1; n <= RESERVA; n++) history.pushState(n, '');
   mantenerEncendida();
   if (ajustes.hidden && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && matchMedia('(pointer: coarse)').matches) {
     document.documentElement.requestFullscreen?.().catch(() => {});
   }
 });
 addEventListener('popstate', () => {
-  trampa = false;
   if (!marcar.hidden) marcar.hidden = true;
   else if (!ajustes.hidden) cerrarAjustes();
   else if (!notaVista.hidden) notaVista.hidden = true;
+  else volverAPortada();
 });
 
 let despierta = null;

@@ -38,8 +38,9 @@
     <p id="notaP"></p>
   </section>
 
-  <section id="bloqueo">
-    <div id="fondo"><div id="fondoImg"></div><div id="velo"></div></div>
+  <section id="bloqueo" class="enPortada">
+    <div id="fondo"><div id="fondoImg"></div><div id="velo"></div><canvas id="nitido"></canvas></div>
+    <div id="portada"><time id="reloj"></time><span id="fecha"></span><p id="pista"></p></div>
     <div class="barra" id="barraBloqueo"></div>
     <i id="punto"></i>
     <div class="esquina izq" data-tocar="digitos" data-mantener="ajustes"><span>Toca: 4 o 6 dígitos<br>Mantén: ajustes</span></div>
@@ -99,6 +100,9 @@
       <div class="grupo">
         <div class="fila archivo"><div><label>Pantalla de inicio</label><small>Una captura de tu inicio real.</small></div><canvas id="miniInicio" hidden></canvas><button data-subir="inicio">Subir</button></div>
         <div class="fila archivo"><div><label>Fondo de bloqueo</label><small>Se desenfoca solo.</small></div><canvas id="miniFondo" hidden></canvas><button data-subir="fondo">Subir</button></div>
+        <div class="fila"><div><label>Pantalla con reloj antes del PIN</label><small>Desliza hacia arriba para llegar al PIN, y atrás para volver.</small></div><button class="sw" data-cfg="portada"></button></div>
+        <div class="fila" data-si="portada"><div><label>Dibujar hora y fecha</label><small>Apágalo si tu fondo es una captura que ya trae el reloj. Mejor sube el fondo limpio: así la hora es la real.</small></div><button class="sw" data-cfg="reloj"></button></div>
+        <div class="fila rango"><label for="c-altu">Subir el teclado</label><output></output><input id="c-altu" type="range" min="0" max="20" data-cfg="altura"></div>
         <div class="fila rango"><label for="c-des">Desenfoque</label><output></output><input id="c-des" type="range" min="0" max="40" data-cfg="desenfoque"></div>
         <div class="fila rango"><label for="c-osc">Oscurecer</label><output></output><input id="c-osc" type="range" min="0" max="80" data-cfg="oscurecer"></div>
         <div class="fila"><div><label>Hora y batería en vivo</label><small>Tapa la barra vieja de la captura con la hora real.</small></div><button class="sw" data-cfg="barra"></button></div>
@@ -140,7 +144,8 @@
         <dt>Esquina superior derecha, tocar</dt><dd>Prepara o cancela la apertura. Un punto tenue confirma que está listo.</dd>
         <dt>Esquina superior izquierda, tocar</dt><dd>Cambia entre 4 y 6 dígitos sin borrar la ronda. Vibra 4 o 6 veces para confirmarlo.</dd>
         <dt>Esquina superior izquierda, mantener</dt><dd>Abre estos ajustes.</dd>
-        <dt>Deslizar arriba o abajo</dt><dd>Muestra los códigos mientras no sueltes. En la pantalla de inicio se hace con dos dedos.</dd>
+        <dt>PIN, deslizar hacia un lado o usar atrás</dt><dd>Vuelve a la pantalla con reloj. No borra la ronda.</dd>
+        <dt>PIN, deslizar arriba o abajo</dt><dd>Muestra los códigos mientras no sueltes. En la pantalla de inicio se hace con dos dedos.</dd>
         <dt>Borrar, mantener con la casilla vacía</dt><dd>El teléfono vibra el último código.</dd>
         <dt>Emergencia, mantener</dt><dd>Borra todo y empieza otra ronda. Este botón no llama a nadie.</dd>
         <dt>Inicio, mantener en la mitad de arriba</dt><dd>Nueva ronda desde cero.</dd>
