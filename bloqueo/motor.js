@@ -10,7 +10,8 @@ export const CFG_INICIAL = {
   intento: 3,            // modo intento
   obligado: '',          // modo codigo: el unico que abre
   segundosRostro: 8,     // metodo rostro
-  minDigitos: 4,
+  digitos: '4',          // largo del codigo: 4 | 6 | libre
+  minDigitos: 4,         // solo con largo libre
 
   idioma: 'en',
   barra: true,
@@ -33,6 +34,19 @@ export const CFG_INICIAL = {
   volumen: 0,
   ayudas: false,
 };
+
+// Cuantos digitos acepta la casilla y desde cuantos se puede tocar OK.
+export function largos(cfg) {
+  return cfg.digitos === 'libre' ? { min: cfg.minDigitos, max: 16 } : { min: Number(cfg.digitos), max: Number(cfg.digitos) };
+}
+
+// Ajustes de largo con los que se puede teclear ese codigo; vacio si ya se puede.
+export function largoPara(cfg, codigo) {
+  const n = codigo.length, { min, max } = largos(cfg);
+  if (n >= min && n <= max) return {};
+  if (n === 4 || n === 6) return { digitos: String(n) };
+  return { digitos: 'libre', minDigitos: Math.min(cfg.minDigitos, n) };
+}
 
 export function crearMotor(cfg, { ahora = () => Date.now(), alAbrir = () => {} } = {}) {
   let lista, primero, abridor, fallidos, intentos, armado, candado, abierto, apertura, limiteArmado, limiteRostro;

@@ -1,4 +1,4 @@
-import { crearMotor, CFG_INICIAL, interpretar, patronVibracion, rellenar } from './motor.js';
+import { crearMotor, CFG_INICIAL, largos, largoPara, interpretar, patronVibracion, rellenar } from './motor.js';
 
 const $ = id => document.getElementById(id);
 const tel = $('tel'), bloqueo = $('bloqueo'), inicio = $('inicio'), notaVista = $('notaVista'), ajustes = $('ajustes'), marcar = $('marcar');
@@ -67,7 +67,7 @@ const motor = crearMotor(cfg, { alAbrir });
 function pintarCaja(mensaje = tx().pedir) {
   $('mensaje').textContent = mensaje;
   $('caja').innerHTML = '<i></i>'.repeat(escrito.length);
-  $('ok').classList.toggle('si', escrito.length >= cfg.minDigitos);
+  $('ok').classList.toggle('si', escrito.length >= largos(cfg).min);
 }
 
 function fallar(mensaje) {
@@ -82,12 +82,20 @@ function fallar(mensaje) {
 const acciones = {
   borrar() { motor.tecla(); escrito = escrito.slice(0, -1); pintarCaja(); },
   ok() {
-    if (escrito.length < cfg.minDigitos) return;
+    if (escrito.length < largos(cfg).min) return;
     if (!motor.enviar(escrito)) fallar(tx().mal);
   },
   alternar() {
     const listo = motor.alternar();
     if (listo !== null) vibrar(listo ? 25 : [25, 90, 25]);
+  },
+  // Cambia entre 4 y 6 sin tocar la ronda; el telefono vibra 4 o 6 veces para confirmarlo.
+  digitos() {
+    if (motor.estado.unico) return;
+    cambiar('digitos', cfg.digitos === '4' ? '6' : '4');
+    escrito = '';
+    pintarCaja();
+    vibrar(Array(Number(cfg.digitos) * 2 - 1).fill(0).map((_, i) => (i % 2 ? 110 : 35)));
   },
   // Con algo escrito, mantener borrar vacia la casilla, como en un telefono real.
   sentir() {
@@ -100,7 +108,7 @@ const acciones = {
   ajustes: abrirAjustes,
 };
 for (let d = 0; d <= 9; d++) acciones['d' + d] = () => {
-  if (escrito.length >= 16) return;
+  if (escrito.length >= largos(cfg).max) return;
   motor.tecla();
   escrito += d;
   pintarCaja();
@@ -195,6 +203,8 @@ function soltar(e) {
 bloqueo.addEventListener('pointerup', soltar);
 bloqueo.addEventListener('pointercancel', soltar);
 
+const textoDigitos = () => (cfg.digitos === 'libre' ? 'largo libre' : `${cfg.digitos} dígitos`);
+
 function pintarAsomo() {
   const { lista, primero, abridor, unico, armado, faltanArmado, faltanRostro } = motor.estado;
   // Azul: el primero de la ronda. Verde: el que abre. Si es el mismo, verde con un punto azul.
@@ -203,7 +213,7 @@ function pintarAsomo() {
     : faltanRostro !== null ? `abre en ${faltanRostro} s`
     : armado ? 'listo para abrir'
     : faltanArmado !== null ? `listo en ${faltanArmado} s` : 'sin preparar';
-  $('asomoArriba').innerHTML = `${lista[0] ? pintar(lista[0]) : '<b>—</b>'}<small>${lista[0] ? interpretar(lista[0]) : ''}</small><small>${estado}</small>`;
+  $('asomoArriba').innerHTML = `${lista[0] ? pintar(lista[0]) : '<b>—</b>'}<small>${lista[0] ? interpretar(lista[0]) : ''}</small><small>${estado} · ${textoDigitos()}</small>`;
   $('asomoLista').innerHTML = lista.map(c => `<li>${pintar(c)}<small>${interpretar(c)}</small></li>`).join('');
 }
 
@@ -403,11 +413,11 @@ function latido() {
   const e = motor.estado;
   $('punto').className = e.faltanRostro !== null ? 'si cuenta' : e.armado ? 'si' : '';
   if (cfg.ayudas) {
-    $('hud').textContent = e.unico ? `Solo abre con ${e.unico}`
+    $('hud').textContent = textoDigitos() + '. ' + (e.unico ? `Solo abre con ${e.unico}`
       : e.faltanRostro !== null ? `Abre en ${e.faltanRostro} s`
       : e.armado ? 'Listo para abrir'
       : e.faltanArmado !== null ? `Listo en ${e.faltanArmado} s`
-      : `Sin preparar, ${e.intentos} intentos`;
+      : `Sin preparar, ${e.intentos} intentos`);
   }
   pintarBarras();
 }
@@ -462,6 +472,7 @@ function pintarAjustes() {
   }
   for (const el of ajustes.querySelectorAll('[data-si]')) el.hidden = !cumple(el.dataset.si);
   $('modoAyuda').textContent = MODO_AYUDA[cfg.modo];
+  $('digitosAyuda').textContent = cfg.digitos === 'libre' ? 'Cada quien teclea los que quiera, hasta 16.' : `OK solo se activa con ${cfg.digitos} y no deja escribir más.`;
   $('metodoAyuda').textContent = METODO_AYUDA[cfg.metodo];
   $('iconoEstado').textContent = cfg.notaIcono ? 'Solo el icono que marcaste.' : 'Ahora mismo, cualquier parte de la pantalla.';
 }
@@ -511,12 +522,14 @@ function abrirAjustes() {
   ajustes.scrollTop = 0;
 }
 function cerrarAjustes() {
-  // Un codigo mas corto que el minimo nunca se podria enviar.
-  if (cfg.modo === 'codigo' && cfg.obligado && cfg.obligado.length < cfg.minDigitos) cambiar('minDigitos', cfg.obligado.length);
   document.activeElement?.blur();
   guardar();
   ajustes.hidden = true;
-  if (reglasCambiaron) nuevaRonda(); else mostrarBloqueo();
+  if (reglasCambiaron) motor.nuevaRonda();
+  // Si solo abre un codigo, tiene que caber en la casilla.
+  const { unico } = motor.estado;
+  if (unico) Object.entries(largoPara(cfg, unico)).forEach(([k, v]) => cambiar(k, v));
+  mostrarBloqueo();
 }
 $('volver').addEventListener('click', cerrarAjustes);
 $('actuar').addEventListener('click', cerrarAjustes);

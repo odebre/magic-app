@@ -42,7 +42,7 @@
     <div id="fondo"><div id="fondoImg"></div><div id="velo"></div></div>
     <div class="barra" id="barraBloqueo"></div>
     <i id="punto"></i>
-    <div class="esquina izq" data-mantener="ajustes"><span>Mantén: ajustes</span></div>
+    <div class="esquina izq" data-tocar="digitos" data-mantener="ajustes"><span>Toca: 4 o 6 dígitos<br>Mantén: ajustes</span></div>
     <div class="esquina der" data-tocar="alternar"><span>Toca: preparar</span></div>
     <div id="hud"></div>
     <div id="panel">
@@ -88,7 +88,11 @@
           <small id="metodoAyuda"></small>
         </div>
         <div class="fila rango" data-si="metodo=rostro&modo!=codigo"><label for="c-ros">Cuenta antes de abrir (s)</label><output></output><input id="c-ros" type="range" min="3" max="20" data-cfg="segundosRostro"></div>
-        <div class="fila rango"><label for="c-min">Mínimo de dígitos</label><output></output><input id="c-min" type="range" min="1" max="6" data-cfg="minDigitos"></div>
+        <div class="fila col"><label>Dígitos del código</label>
+          <div class="seg" data-cfg="digitos"><button data-v="4">4</button><button data-v="6">6</button><button data-v="libre">Libre</button></div>
+          <small id="digitosAyuda"></small>
+        </div>
+        <div class="fila rango" data-si="digitos=libre"><label for="c-min">Mínimo de dígitos</label><output></output><input id="c-min" type="range" min="1" max="6" data-cfg="minDigitos"></div>
       </div>
 
       <h2>Pantallas</h2>
@@ -134,6 +138,7 @@
       <h2>Gestos secretos</h2>
       <dl>
         <dt>Esquina superior derecha, tocar</dt><dd>Prepara o cancela la apertura. Un punto tenue confirma que está listo.</dd>
+        <dt>Esquina superior izquierda, tocar</dt><dd>Cambia entre 4 y 6 dígitos sin borrar la ronda. Vibra 4 o 6 veces para confirmarlo.</dd>
         <dt>Esquina superior izquierda, mantener</dt><dd>Abre estos ajustes.</dd>
         <dt>Deslizar arriba o abajo</dt><dd>Muestra los códigos mientras no sueltes. En la pantalla de inicio se hace con dos dedos.</dd>
         <dt>Borrar, mantener con la casilla vacía</dt><dd>El teléfono vibra el último código.</dd>

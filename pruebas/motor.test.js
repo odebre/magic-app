@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crearMotor, CFG_INICIAL, MAX_LISTA, interpretar, patronVibracion, rellenar, signo } from '../bloqueo/motor.js';
+import { crearMotor, largos, largoPara, CFG_INICIAL, MAX_LISTA, interpretar, patronVibracion, rellenar, signo } from '../bloqueo/motor.js';
 
 function armar(cfg = {}) {
   let t = 0;
@@ -152,6 +152,22 @@ test('rostro con tiempo: queda listo, y el siguiente codigo fallido inicia la cu
   assert.equal(m.enviar('2222'), false);
   pasar(3); m.enviar('3333'); pasar(2);
   assert.equal(aperturas[0].metodo, 'rostro');
+});
+
+test('largo: 4 y 6 son exactos, libre usa el minimo', () => {
+  assert.deepEqual(largos({ ...CFG_INICIAL }), { min: 4, max: 4 });
+  assert.deepEqual(largos({ ...CFG_INICIAL, digitos: '6' }), { min: 6, max: 6 });
+  assert.deepEqual(largos({ ...CFG_INICIAL, digitos: 'libre', minDigitos: 2 }), { min: 2, max: 16 });
+});
+
+test('largo: el unico codigo que abre siempre se puede teclear', () => {
+  for (const digitos of ['4', '6', 'libre']) for (const codigo of ['7', '77', '4821', '12345', '150890', '15081990']) {
+    const cfg = { ...CFG_INICIAL, digitos };
+    Object.assign(cfg, largoPara(cfg, codigo));
+    const { min, max } = largos(cfg);
+    assert.ok(codigo.length >= min && codigo.length <= max, `${digitos} con ${codigo}`);
+  }
+  assert.deepEqual(largoPara({ ...CFG_INICIAL }, '4821'), {});
 });
 
 test('interpretar: fechas, signos y años', () => {
