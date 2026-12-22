@@ -348,9 +348,10 @@ notaVista.querySelector('header').addEventListener('click', () => { notaVista.hi
 // ---------- Imagenes ----------
 
 const imgs = { inicio: null, fondo: null };
+let pendientes = {};   // imagenes elegidas en Ajustes que todavia no se guardan
 
 async function cargarImg(clave) {
-  const blob = await leerImg(clave);
+  const blob = pendientes[clave] ?? await leerImg(clave);
   imgs[clave] = blob ? await createImageBitmap(blob) : null;
   const mini = $(clave === 'inicio' ? 'miniInicio' : 'miniFondo');
   mini.hidden = !blob;
@@ -421,8 +422,8 @@ $('archivo').addEventListener('change', async e => {
   if (!archivo) return;
   try {
     (await createImageBitmap(archivo)).close();
-    await guardarImg(subiendo, archivo);
-    if (subiendo === 'inicio') { cfg.notaIcono = null; guardar(); }
+    pendientes[subiendo] = archivo;
+    if (subiendo === 'inicio') cfg.notaIcono = null;
     await cargarImg(subiendo);
     pintarAjustes();
   } catch {
@@ -501,7 +502,18 @@ function cumple(regla) {
   });
 }
 
+const cuantosCambios = () => Object.keys(pendientes).length
+  + Object.keys(cfg).filter(k => JSON.stringify(cfg[k]) !== JSON.stringify(previa[k])).length;
+
+function pintarPie() {
+  const n = cuantosCambios();
+  if (n) $('pieGuardar').classList.remove('guardado');
+  $('pieGuardar').hidden = !n && !$('pieGuardar').classList.contains('guardado');
+  $('pieTexto').textContent = n ? (n === 1 ? '1 cambio sin guardar' : `${n} cambios sin guardar`) : 'Cambios guardados';
+}
+
 function pintarAjustes() {
+  pintarPie();
   RUTINAS.forEach(([, , r], i) => $('rutinas').children[i].classList.toggle('si', coincide(r)));
   for (const el of ajustes.querySelectorAll('[data-cfg]')) {
     const v = cfg[el.dataset.cfg];
@@ -524,14 +536,17 @@ function pintarAjustes() {
   $('iconoEstado').textContent = cfg.notaIcono ? 'Solo el icono que marcaste.' : 'Ahora mismo, cualquier parte de la pantalla.';
 }
 
+// Mientras Ajustes esta abierto, cfg es un borrador: se ve al momento, pero solo
+// queda guardado al confirmar. `previa` es la copia a la que vuelve Descartar.
+let previa = structuredClone(cfg);
+
 // Estos cambian las reglas de la ronda en curso: al salir se empieza otra.
 const REGLAS = ['modo', 'metodo', 'segundos', 'intento', 'obligado', 'segundosRostro'];
 let reglasCambiaron = false;
 
 function cambiar(clave, valor) {
   cfg[clave] = valor;
-  if (REGLAS.includes(clave)) reglasCambiaron = true;
-  guardar();
+  if (ajustes.hidden) guardar();
   pintarAjustes();
   aplicar();
   if (['barra', 'altoBarra', 'reloj'].includes(clave)) { pintarCaptura(); $('nitido').imagen = null; pintarFondo(); }
@@ -568,13 +583,47 @@ ajustes.addEventListener('input', e => {
 
 function abrirAjustes() {
   reglasCambiaron = false;
+  previa = structuredClone(cfg);
+  $('pieGuardar').classList.remove('guardado');
   pintarAjustes();
   ajustes.hidden = false;
   ajustes.scrollTop = 0;
 }
-function cerrarAjustes() {
+
+async function guardarCambios() {
+  try {
+    for (const [clave, blob] of Object.entries(pendientes)) await guardarImg(clave, blob);
+    guardar();
+  } catch {
+    alert('No se pudo guardar: puede que el teléfono no tenga espacio. Tus cambios siguen aquí.');
+    return false;
+  }
+  pendientes = {};
+  if (REGLAS.some(k => cfg[k] !== previa[k])) reglasCambiaron = true;
+  previa = structuredClone(cfg);
+  $('pieGuardar').classList.add('guardado');
+  pintarAjustes();
+  setTimeout(() => { $('pieGuardar').classList.remove('guardado'); pintarPie(); }, 1800);
+  return true;
+}
+
+async function descartarCambios() {
+  const imagenes = Object.keys(pendientes);
+  pendientes = {};
+  Object.assign(cfg, structuredClone(previa));
   document.activeElement?.blur();
-  guardar();
+  aplicar();
+  pintarAjustes();
+  $('nitido').imagen = null;
+  pintarCaptura();
+  pintarFondo();
+  await Promise.all(imagenes.map(cargarImg));
+}
+
+// Con cambios a medias no se sale sin preguntar.
+function cerrarAjustes() {
+  if (cuantosCambios()) { $('confirmar').hidden = false; return; }
+  document.activeElement?.blur();
   ajustes.hidden = true;
   if (reglasCambiaron) motor.nuevaRonda();
   // Si solo abre un codigo, tiene que caber en la casilla.
@@ -584,6 +633,11 @@ function cerrarAjustes() {
 }
 $('volver').addEventListener('click', cerrarAjustes);
 $('actuar').addEventListener('click', cerrarAjustes);
+$('guardarCambios').addEventListener('click', guardarCambios);
+$('descartar').addEventListener('click', descartarCambios);
+$('confGuardar').addEventListener('click', async () => { $('confirmar').hidden = true; if (await guardarCambios()) cerrarAjustes(); });
+$('confDescartar').addEventListener('click', async () => { $('confirmar').hidden = true; await descartarCambios(); cerrarAjustes(); });
+$('confSeguir').addEventListener('click', () => { $('confirmar').hidden = true; });
 
 // Practica de vibracion
 let secreto = '';
@@ -636,7 +690,8 @@ document.addEventListener('pointerup', () => {
   }
 });
 addEventListener('popstate', () => {
-  if (!marcar.hidden) marcar.hidden = true;
+  if (!$('confirmar').hidden) $('confirmar').hidden = true;
+  else if (!marcar.hidden) marcar.hidden = true;
   else if (!ajustes.hidden) cerrarAjustes();
   else if (!notaVista.hidden) notaVista.hidden = true;
   else volverAPortada();

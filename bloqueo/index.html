@@ -153,7 +153,21 @@
       </dl>
       <p class="pie">Los códigos solo existen mientras la app está abierta. No se guardan ni se envían.</p>
     </main>
+    <div id="pieGuardar" hidden>
+      <span id="pieTexto" role="status"></span>
+      <button id="descartar">Descartar</button><button id="guardarCambios" class="oro">Guardar</button>
+    </div>
     <input id="archivo" type="file" accept="image/*" hidden>
+  </section>
+
+  <section id="confirmar" role="alertdialog" aria-labelledby="confT" hidden>
+    <div>
+      <h2 id="confT">¿Guardar los cambios?</h2>
+      <p>Cambiaste algo en Ajustes y todavía no está guardado.</p>
+      <button id="confGuardar" class="oro">Guardar y salir</button>
+      <button id="confDescartar">Salir sin guardar</button>
+      <button id="confSeguir">Seguir editando</button>
+    </div>
   </section>
 
   <section id="marcar" hidden>
