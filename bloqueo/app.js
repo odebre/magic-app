@@ -320,15 +320,20 @@ notaVista.querySelector('header').addEventListener('click', () => { notaVista.hi
 // ---------- Imagenes ----------
 
 const imgs = { inicio: null, fondo: null };
-const urls = {};
 
 async function cargarImg(clave) {
   const blob = await leerImg(clave);
   imgs[clave] = blob ? await createImageBitmap(blob) : null;
   const mini = $(clave === 'inicio' ? 'miniInicio' : 'miniFondo');
-  if (urls[clave]) URL.revokeObjectURL(urls[clave]);
-  if (blob) mini.src = urls[clave] = URL.createObjectURL(blob);
   mini.hidden = !blob;
+  if (blob) {
+    // En canvas y no como blob: la politica de contenido de la web no admite imagenes blob.
+    mini.width = 81;
+    mini.height = 156;
+    const { width: w, height: h } = imgs[clave];
+    const e = Math.max(81 / w, 156 / h);
+    mini.getContext('2d').drawImage(imgs[clave], (81 - w * e) / 2, 0, w * e, h * e);
+  }
   if (clave === 'inicio') pintarCaptura(); else pintarFondo();
 }
 

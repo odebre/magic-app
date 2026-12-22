@@ -1,5 +1,8 @@
 AddType application/manifest+json .webmanifest
 # Herramienta privada: que ningun buscador la indexe y que el telefono siempre pida la version nueva.
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
   Header set Cache-Control "no-cache"

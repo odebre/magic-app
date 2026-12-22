@@ -97,8 +97,8 @@
 
       <h2>Pantallas</h2>
       <div class="grupo">
-        <div class="fila archivo"><div><label>Pantalla de inicio</label><small>Una captura de tu inicio real.</small></div><img id="miniInicio" alt="" hidden><button data-subir="inicio">Subir</button></div>
-        <div class="fila archivo"><div><label>Fondo de bloqueo</label><small>Se desenfoca solo.</small></div><img id="miniFondo" alt="" hidden><button data-subir="fondo">Subir</button></div>
+        <div class="fila archivo"><div><label>Pantalla de inicio</label><small>Una captura de tu inicio real.</small></div><canvas id="miniInicio" hidden></canvas><button data-subir="inicio">Subir</button></div>
+        <div class="fila archivo"><div><label>Fondo de bloqueo</label><small>Se desenfoca solo.</small></div><canvas id="miniFondo" hidden></canvas><button data-subir="fondo">Subir</button></div>
         <div class="fila rango"><label for="c-des">Desenfoque</label><output></output><input id="c-des" type="range" min="0" max="40" data-cfg="desenfoque"></div>
         <div class="fila rango"><label for="c-osc">Oscurecer</label><output></output><input id="c-osc" type="range" min="0" max="80" data-cfg="oscurecer"></div>
         <div class="fila"><div><label>Hora y batería en vivo</label><small>Tapa la barra vieja de la captura con la hora real.</small></div><button class="sw" data-cfg="barra"></button></div>
