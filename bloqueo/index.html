@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b3337">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atajos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+<title>Atajos</title>
+</head>
+<body>
+<div id="tel">
+
+  <section id="asomo" hidden>
+    <div id="asomoArriba"></div>
+    <ol id="asomoLista"></ol>
+  </section>
+
+  <section id="inicio" hidden>
+    <canvas id="captura"></canvas>
+    <div class="barra" id="barraInicio"></div>
+    <div class="zona zona-arriba">Mantén: nueva ronda</div>
+    <div class="zona zona-abajo">Mantén: bloquear, solo abre el mismo código</div>
+  </section>
+
+  <section id="notaVista" hidden>
+    <div class="barra" id="barraNota"></div>
+    <header><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></header>
+    <h1 id="notaT"></h1>
+    <time id="notaF"></time>
+    <p id="notaP"></p>
+  </section>
+
+  <section id="bloqueo">
+    <div id="fondo"><div id="fondoImg"></div><div id="velo"></div></div>
+    <div class="barra" id="barraBloqueo"></div>
+    <i id="punto"></i>
+    <div class="esquina izq" data-mantener="ajustes"><span>Mantén: ajustes</span></div>
+    <div class="esquina der" data-tocar="alternar"><span>Toca: preparar</span></div>
+    <div id="hud"></div>
+    <div id="panel">
+      <div id="mensaje"></div>
+      <div id="caja"></div>
+      <div id="teclas"></div>
+      <button id="emergencia" data-mantener="limpiar"></button>
+      <button id="huella" data-mantener="huella" aria-label="Huella" hidden>
+        <svg viewBox="0 0 48 48"><path d="M12 15c3-4 7-6 12-6s9 2 12 6M8 25c0-9 7-13 16-13s16 5 16 13c0 3 0 5-1 8M14 35c1-3 1-6 1-9 0-5 4-8 9-8s9 3 9 8c0 5-1 9-2 13M20 38c1-4 1-8 1-12 0-2 1-3 3-3s3 1 3 3c0 5-1 10-2 14M9 32c0-2 0-3 0-4"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="ajustes" hidden>
+    <header class="aj-top">
+      <button id="volver" aria-label="Volver a la pantalla"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1>Ajustes</h1>
+      <button id="actuar">Actuar</button>
+    </header>
+
+    <main>
+      <p id="aviso" hidden>Falta la captura de tu pantalla de inicio. Sin ella, al abrir no se verá tu teléfono. Súbela en <b>Pantallas</b>.</p>
+
+      <h2>Rutina</h2>
+      <div id="rutinas"></div>
+
+      <h2>Cómo se abre</h2>
+      <div class="grupo">
+        <div class="fila col"><label>Queda listo para abrir</label>
+          <div class="seg" data-cfg="modo">
+            <button data-v="manual">Botón secreto</button><button data-v="tiempo">Tiempo</button>
+            <button data-v="intento">Intento</button><button data-v="codigo">Un código</button>
+          </div>
+          <small id="modoAyuda"></small>
+        </div>
+        <div class="fila rango" data-si="modo=tiempo"><label for="c-seg">Segundos sin tocar</label><output></output><input id="c-seg" type="range" min="5" max="60" data-cfg="segundos"></div>
+        <div class="fila rango" data-si="modo=intento"><label for="c-int">Se abre en el intento</label><output></output><input id="c-int" type="range" min="1" max="10" data-cfg="intento"></div>
+        <div class="fila" data-si="modo=codigo"><label for="c-obl">Código que abre</label><input id="c-obl" class="corto" inputmode="numeric" maxlength="16" placeholder="4821" data-cfg="obligado" autocomplete="off"></div>
+        <div class="fila col" data-si="modo!=codigo"><label>Se abre con</label>
+          <div class="seg" data-cfg="metodo">
+            <button data-v="codigo">Código</button><button data-v="huella">Huella</button><button data-v="rostro">Rostro</button>
+          </div>
+          <small id="metodoAyuda"></small>
+        </div>
+        <div class="fila rango" data-si="metodo=rostro&modo!=codigo"><label for="c-ros">Cuenta antes de abrir (s)</label><output></output><input id="c-ros" type="range" min="3" max="20" data-cfg="segundosRostro"></div>
+        <div class="fila rango"><label for="c-min">Mínimo de dígitos</label><output></output><input id="c-min" type="range" min="1" max="6" data-cfg="minDigitos"></div>
+      </div>
+
+      <h2>Pantallas</h2>
+      <div class="grupo">
+        <div class="fila archivo"><div><label>Pantalla de inicio</label><small>Una captura de tu inicio real.</small></div><img id="miniInicio" alt="" hidden><button data-subir="inicio">Subir</button></div>
+        <div class="fila archivo"><div><label>Fondo de bloqueo</label><small>Se desenfoca solo.</small></div><img id="miniFondo" alt="" hidden><button data-subir="fondo">Subir</button></div>
+        <div class="fila rango"><label for="c-des">Desenfoque</label><output></output><input id="c-des" type="range" min="0" max="40" data-cfg="desenfoque"></div>
+        <div class="fila rango"><label for="c-osc">Oscurecer</label><output></output><input id="c-osc" type="range" min="0" max="80" data-cfg="oscurecer"></div>
+        <div class="fila"><div><label>Hora y batería en vivo</label><small>Tapa la barra vieja de la captura con la hora real.</small></div><button class="sw" data-cfg="barra"></button></div>
+        <div class="fila rango" data-si="barra"><label for="c-alt">Alto de esa barra (%)</label><output></output><input id="c-alt" type="range" min="2" max="8" step="0.5" data-cfg="altoBarra"></div>
+        <div class="fila" data-si="barra"><label>Reloj de 24 horas</label><button class="sw" data-cfg="hora24"></button></div>
+        <div class="fila col"><label>Idioma del bloqueo</label>
+          <div class="seg" data-cfg="idioma"><button data-v="en">English</button><button data-v="es">Español</button></div>
+        </div>
+      </div>
+
+      <h2>Nota de predicción</h2>
+      <div class="grupo">
+        <div class="fila"><div><label>Abrir nota desde el inicio</label><small>Al tocar el icono aparece una nota con fecha anterior que ya dice el código.</small></div><button class="sw" data-cfg="nota"></button></div>
+        <div class="fila col" data-si="nota"><label for="c-nt">Título</label><input id="c-nt" data-cfg="notaTitulo"></div>
+        <div class="fila col" data-si="nota"><label for="c-np">Texto si se abre con código</label><textarea id="c-np" rows="4" data-cfg="notaTexto"></textarea><small><code>{codigo}</code> y <code>{intentos}</code> se rellenan solos.</small></div>
+        <div class="fila col" data-si="nota"><label for="c-ns">Texto si se abre con huella o rostro</label><textarea id="c-ns" rows="4" data-cfg="notaTextoSinCodigo"></textarea></div>
+        <div class="fila rango" data-si="nota"><label for="c-nd">Escrita hace (días)</label><output></output><input id="c-nd" type="range" min="0" max="30" data-cfg="notaDias"></div>
+        <div class="fila" data-si="nota"><label for="c-nh">Hora de la nota</label><input id="c-nh" class="corto" type="time" data-cfg="notaHora"></div>
+        <div class="fila" data-si="nota"><div><label>Icono que la abre</label><small id="iconoEstado"></small></div><button id="marcarIcono">Marcar</button></div>
+      </div>
+
+      <h2>Ver los códigos</h2>
+      <div class="grupo">
+        <div class="fila"><div><label>Deslizar para verlos</label><small>Arriba: la lista. Abajo: el último.</small></div><button class="sw" data-cfg="asomar"></button></div>
+        <div class="fila" data-si="asomar"><div><label>Solo con dos dedos</label><small>Evita que el espectador los descubra por accidente.</small></div><button class="sw" data-cfg="dosDedos"></button></div>
+        <div class="fila"><div><label>Sentir un código</label><small>Larga = 5, corta = 1, muy larga = 0.</small></div><button id="probarVibra">Practicar</button></div>
+        <div class="fila col" id="practica" hidden><label for="p-r">¿Qué código sentiste?</label><input id="p-r" class="corto" inputmode="numeric" maxlength="4" autocomplete="off"><small id="p-s"></small></div>
+      </div>
+
+      <h2>Teclado y práctica</h2>
+      <div class="grupo">
+        <div class="fila"><label>Vibrar al tocar</label><button class="sw" data-cfg="vibrar"></button></div>
+        <div class="fila rango"><label for="c-vol">Volumen de teclas</label><output></output><input id="c-vol" type="range" min="0" max="100" data-cfg="volumen"></div>
+        <div class="fila"><div><label>Modo práctica</label><small>Muestra las zonas invisibles y las cuentas. Apágalo antes de actuar.</small></div><button class="sw" data-cfg="ayudas"></button></div>
+      </div>
+
+      <h2>Gestos secretos</h2>
+      <dl>
+        <dt>Esquina superior derecha, tocar</dt><dd>Prepara o cancela la apertura. Un punto tenue confirma que está listo.</dd>
+        <dt>Esquina superior izquierda, mantener</dt><dd>Abre estos ajustes.</dd>
+        <dt>Deslizar arriba o abajo</dt><dd>Muestra los códigos mientras no sueltes.</dd>
+        <dt>Borrar, mantener con la casilla vacía</dt><dd>El teléfono vibra el último código.</dd>
+        <dt>Emergencia, mantener</dt><dd>Borra todo y empieza otra ronda. Este botón no llama a nadie.</dd>
+        <dt>Inicio, mantener en la mitad de arriba</dt><dd>Nueva ronda desde cero.</dd>
+        <dt>Inicio, mantener en la mitad de abajo</dt><dd>Bloquea otra vez; solo abre el código que acaba de abrir.</dd>
+      </dl>
+      <p class="pie">Los códigos solo existen mientras la app está abierta. No se guardan ni se envían.</p>
+    </main>
+    <input id="archivo" type="file" accept="image/*" hidden>
+  </section>
+
+  <section id="marcar" hidden>
+    <canvas id="marcarImg"></canvas>
+    <i id="marca" hidden></i>
+    <div><p>Toca el icono de Notas</p><button id="marcarBorrar">Cualquier parte</button><button id="marcarListo">Listo</button></div>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
