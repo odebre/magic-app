@@ -35,10 +35,10 @@ export const CFG_INICIAL = {
 };
 
 export function crearMotor(cfg, { ahora = () => Date.now(), alAbrir = () => {} } = {}) {
-  let lista, fallidos, intentos, armado, candado, abierto, apertura, limiteArmado, limiteRostro;
+  let lista, primero, abridor, fallidos, intentos, armado, candado, abierto, apertura, limiteArmado, limiteRostro;
 
   function limpiar() {
-    lista = []; fallidos = new Set(); intentos = 0;
+    lista = []; primero = null; abridor = null; fallidos = new Set(); intentos = 0;
     candado = null; abierto = false; apertura = null;
     limiteArmado = null; limiteRostro = null;
     armado = false;
@@ -52,13 +52,16 @@ export function crearMotor(cfg, { ahora = () => Date.now(), alAbrir = () => {} }
   }
 
   function anotar(codigo) {
+    primero ??= codigo;
     lista.unshift(codigo);
-    lista.length = Math.min(lista.length, MAX_LISTA);
+    // Al llenarse se quita el segundo mas viejo: el primero de la ronda nunca se pierde.
+    if (lista.length > MAX_LISTA) lista.splice(MAX_LISTA - 1, 1);
   }
 
   function abrir(metodo, codigo = null) {
     abierto = true; armado = false; limiteArmado = null; limiteRostro = null;
     apertura = { metodo, codigo };
+    abridor = codigo ?? abridor;
     alAbrir(apertura);
   }
 
@@ -126,7 +129,7 @@ export function crearMotor(cfg, { ahora = () => Date.now(), alAbrir = () => {} }
     tecla, enviar, huella, alternar, pulso, rebloquear, nuevaRonda: limpiar,
     get estado() {
       return {
-        lista: [...lista], intentos, armado, abierto, apertura, unico: unicoCodigo(),
+        lista: [...lista], primero, abridor: unicoCodigo() ?? abridor, intentos, armado, abierto, apertura, unico: unicoCodigo(),
         faltanArmado: faltan(limiteArmado), faltanRostro: faltan(limiteRostro),
       };
     },

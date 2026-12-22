@@ -11,7 +11,7 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; }
 
 /* ---------- Bloqueo ---------- */
 #bloqueo { overflow:hidden; will-change:transform, opacity; }
-#bloqueo.vuelve { transition:transform .22s cubic-bezier(.2,.8,.3,1); }
+#bloqueo.vuelve, #inicio.vuelve { transition:transform .22s cubic-bezier(.2,.8,.3,1); }
 #bloqueo.abre { transition:opacity .26s ease-out, transform .26s ease-out; opacity:0; transform:scale(1.06); pointer-events:none; }
 #fondo, #fondoImg, #velo { position:absolute; inset:0; }
 #fondo { overflow:hidden; background:linear-gradient(#48555b, #3a4449 28%, #2c3336 55%, #282d2f); }
@@ -64,7 +64,9 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; }
 #asomo { background:#000; font-variant-numeric:tabular-nums; }
 #asomo b { font-weight:700; }
 #asomo small { color:#8c9196; font-size:12px; margin-left:10px; }
-#asomo .unico { color:#ff6b57; }
+#asomo .primero { color:#58a6ff; }
+#asomo .abridor { color:#3ddc84; }
+#asomo .primero.abridor::after { content:"•"; color:#58a6ff; margin-left:.3em; }
 #asomoArriba { position:absolute; top:max(5%, 40px); inset-inline:0; text-align:center; }
 #asomoArriba b { display:block; font-size:26px; letter-spacing:.08em; }
 #asomoArriba small { margin:0; display:block; line-height:1.5; }
@@ -135,3 +137,4 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; }
 #marca { position:absolute; width:18cqw; height:18cqw; margin:-9cqw 0 0 -9cqw; border-radius:50%; border:3px solid #f2c14e; box-shadow:0 0 0 2px #0008; pointer-events:none; }
 #marcar div { position:absolute; inset:auto 0 0; padding:14px 16px 26px; background:#101314f0; display:flex; align-items:center; gap:10px; }
 #marcar p { flex:1; } #marcar button { min-height:42px; padding:0 16px; border-radius:21px; background:#2b3235; font-size:14px; } #marcarListo { background:#f2c14e !important; color:#1b1503; }
+.azul { color:#58a6ff; } .verde { color:#3ddc84; }

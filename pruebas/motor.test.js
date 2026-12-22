@@ -38,9 +38,9 @@ test('un codigo fallido se recuerda aunque ya no quepa en la lista', () => {
   const { m } = armar();
   for (let i = 0; i < MAX_LISTA + 5; i++) m.enviar(String(1000 + i));
   assert.equal(m.estado.lista.length, MAX_LISTA);
-  assert.ok(!m.estado.lista.includes('1000'));
+  assert.ok(!m.estado.lista.includes('1001'));
   m.alternar();
-  assert.equal(m.enviar('1000'), false);
+  assert.equal(m.enviar('1001'), false);
 });
 
 test('tiempo: no cuenta antes de empezar, cada tecla reinicia, y en cero queda listo', () => {
@@ -75,6 +75,32 @@ test('codigo obligado vacio se comporta como manual', () => {
   assert.equal(m.enviar('1111'), false);
   m.alternar();
   assert.equal(m.enviar('2222'), true);
+});
+
+test('primero: queda fijo aunque la lista se llene, y se borra con otra ronda', () => {
+  const { m } = armar();
+  assert.equal(m.estado.primero, null);
+  for (let i = 0; i < MAX_LISTA + 5; i++) m.enviar(String(1000 + i));
+  assert.equal(m.estado.primero, '1000');
+  assert.equal(m.estado.lista.at(-1), '1000');
+  assert.equal(m.estado.lista[0], '1019');
+  m.nuevaRonda();
+  m.enviar('5555');
+  assert.equal(m.estado.primero, '5555');
+});
+
+test('abridor: el codigo que abrio, tambien tras rebloquear; o el obligado desde el inicio', () => {
+  const { m } = armar();
+  m.enviar('1111');
+  assert.equal(m.estado.abridor, null);
+  m.alternar(); m.enviar('4821');
+  assert.equal(m.estado.abridor, '4821');
+  m.rebloquear(); m.enviar('2222');
+  assert.equal(m.estado.abridor, '4821');
+  assert.equal(m.estado.primero, '1111');
+  m.nuevaRonda();
+  assert.equal(m.estado.abridor, null);
+  assert.equal(armar({ modo: 'codigo', obligado: '7777' }).m.estado.abridor, '7777');
 });
 
 test('rebloquear: despues solo abre el mismo codigo, las veces que haga falta', () => {

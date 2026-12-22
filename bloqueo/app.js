@@ -118,6 +118,9 @@ function mostrarBloqueo() {
   bloqueo.className = '';
   bloqueo.style.transform = '';
   inicio.hidden = true;
+  inicio.style.transform = '';
+  dedosInicio.clear();
+  arrastreInicio = null;
   $('asomo').hidden = true;
   latido();
 }
@@ -193,13 +196,15 @@ bloqueo.addEventListener('pointerup', soltar);
 bloqueo.addEventListener('pointercancel', soltar);
 
 function pintarAsomo() {
-  const { lista, unico, armado, faltanArmado, faltanRostro } = motor.estado;
-  const estado = unico ? `<span class="unico">solo abre con ${unico}</span>`
+  const { lista, primero, abridor, unico, armado, faltanArmado, faltanRostro } = motor.estado;
+  // Azul: el primero de la ronda. Verde: el que abre. Si es el mismo, verde con un punto azul.
+  const pintar = c => `<b class="${c === primero ? 'primero' : ''} ${c === abridor ? 'abridor' : ''}">${c}</b>`;
+  const estado = unico ? `<span class="abridor">solo abre con ${unico}</span>`
     : faltanRostro !== null ? `abre en ${faltanRostro} s`
     : armado ? 'listo para abrir'
     : faltanArmado !== null ? `listo en ${faltanArmado} s` : 'sin preparar';
-  $('asomoArriba').innerHTML = `<b>${lista[0] ?? '—'}</b><small>${lista[0] ? interpretar(lista[0]) : ''}</small><small>${estado}</small>`;
-  $('asomoLista').innerHTML = lista.map(c => `<li><b>${c}</b><small>${interpretar(c)}</small></li>`).join('');
+  $('asomoArriba').innerHTML = `${lista[0] ? pintar(lista[0]) : '<b>—</b>'}<small>${lista[0] ? interpretar(lista[0]) : ''}</small><small>${estado}</small>`;
+  $('asomoLista').innerHTML = lista.map(c => `<li>${pintar(c)}<small>${interpretar(c)}</small></li>`).join('');
 }
 
 // ---------- Abrir ----------
@@ -224,9 +229,40 @@ function alAbrir({ metodo }) {
   if (metodo === 'rostro') { $('mensaje').textContent = tx().rostro; setTimeout(entrar, 450); } else entrar();
 }
 
+// En el inicio la gente desliza por costumbre: ahi los codigos piden siempre dos dedos.
+const dedosInicio = new Map();
+let arrastreInicio = null;
+inicio.addEventListener('pointerdown', e => {
+  inicio.setPointerCapture(e.pointerId);
+  dedosInicio.set(e.pointerId, e.clientY);
+  if (dedosInicio.size < 2) return;
+  cancelarToque();
+  if (!cfg.asomar || arrastreInicio !== null) return;
+  arrastreInicio = e.pointerId;
+  pintarAsomo();
+  clearTimeout(relojAsomo);
+  $('asomo').hidden = false;
+  inicio.classList.remove('entra', 'vuelve');
+});
+inicio.addEventListener('pointermove', e => {
+  if (e.pointerId !== arrastreInicio) return;
+  const tope = tel.clientHeight * 0.45;
+  inicio.style.transform = `translateY(${Math.max(-tope, Math.min(tope, e.clientY - dedosInicio.get(e.pointerId)))}px)`;
+});
+function soltarInicio(e) {
+  dedosInicio.delete(e.pointerId);
+  if (e.pointerId !== arrastreInicio) return;
+  arrastreInicio = null;
+  inicio.classList.add('vuelve');
+  inicio.style.transform = '';
+  relojAsomo = setTimeout(() => { $('asomo').hidden = true; }, 240);
+}
+inicio.addEventListener('pointerup', soltarInicio);
+inicio.addEventListener('pointercancel', soltarInicio);
+
 let toqueInicio = null;
 inicio.addEventListener('pointerdown', e => {
-  if (Date.now() - abiertoEn < 450) return;
+  if (dedosInicio.size > 1 || Date.now() - abiertoEn < 450) return;
   const r = tel.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   toqueInicio = { x, y, cx: e.clientX, cy: e.clientY };
